@@ -1,9 +1,9 @@
-const CACHE = 'sabry-workout-v2';
+const CACHE = 'sabry-workout-v3';
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=3",
+  "./app.js?v=3",
   "./workout.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
