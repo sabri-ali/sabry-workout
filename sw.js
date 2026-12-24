@@ -1,4 +1,4 @@
-const CACHE = 'sabry-workout-v1';
+const CACHE = 'sabry-workout-v2';
 const ASSETS = [
   "./",
   "./index.html",

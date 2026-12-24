@@ -17,7 +17,6 @@
   };
 
   var SWITCH = new Date(2026, 11, 26);
-  var STORE_KEY = 'sabry-workout-day';
   var app = document.getElementById('app');
   var data = null;
   var active = 0;
@@ -33,21 +32,6 @@
       }
     }
     return 0;
-  }
-
-  function savedIndex(days) {
-    try {
-      var raw = localStorage.getItem(STORE_KEY);
-      if (raw === null) return null;
-      var value = Number(raw);
-      return days[value] ? value : null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function remember(index) {
-    try { localStorage.setItem(STORE_KEY, String(index)); } catch (e) { /* private mode */ }
   }
 
   function exerciseCard(ex, kg, heavier, copy) {
@@ -141,7 +125,6 @@
     var index = Number(target.getAttribute('data-day'));
     if (!data || !data.days[index]) return;
     active = index;
-    remember(index);
     render();
     var panel = document.querySelector('.panel');
     if (panel) panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -179,8 +162,7 @@
     .then(function (res) { return res.json(); })
     .then(function (json) {
       data = json;
-      var saved = savedIndex(data.days);
-      active = saved === null ? defaultIndex(data.days) : saved;
+      active = defaultIndex(data.days);
       render();
       registerWorker();
     })
