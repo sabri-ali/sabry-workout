@@ -88,7 +88,7 @@
   function weekRow(item) {
     return '<div class="week-row">' +
       '<span class="n">' + esc(item.label) + ': ' + esc(item.focus || 'راحة') + '</span>' +
-      '<span class="v">' + (item.rest ? 'راحة' : (badge(item.type) + ' ' + ar(item.exercises.length) + ' تمارين')) + '</span>' +
+      '<span class="v">' + (item.rest ? '' : (badge(item.type) + ' ' + ar(item.exercises.length) + ' تمارين')) + '</span>' +
     '</div>';
   }
 
