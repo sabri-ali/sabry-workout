@@ -27,7 +27,33 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
+/* meme background: fixed behind everything, darkened so text stays readable */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("images/bg.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 24% 40%;
+  filter: grayscale(0.6) saturate(0.65) brightness(0.9);
+  pointer-events: none;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgb(10 14 19 / 0.68);
+  pointer-events: none;
+}
+body.bg-off::before,
+body.bg-off::after { display: none; }
+
 .wrap {
+  position: relative;
+  z-index: 1;
   max-width: 720px;
   margin: 0 auto;
   padding: 22px 16px calc(36px + env(safe-area-inset-bottom));
@@ -337,3 +363,35 @@ body {
   .panel-head h2 { font-size: 24px; }
   .days { margin: 0; padding: 10px 0; border-radius: 0; }
 }
+
+/* background toggle */
+.bg-toggle {
+  position: fixed;
+  inset-inline-end: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgb(10 14 19 / 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.bg-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.bg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-3);
+  transition: background 140ms ease-out;
+}
+.bg-toggle[aria-pressed="true"] { color: var(--ink); }
+.bg-toggle[aria-pressed="true"] .bg-dot { background: var(--gold); }
