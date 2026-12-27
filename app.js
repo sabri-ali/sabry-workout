@@ -34,12 +34,24 @@
     return 0;
   }
 
-  function exerciseCard(ex, kg, heavier, copy) {
+  function typeLabel(type) {
+    var t = data.types && data.types[type];
+    return t ? t.label : '';
+  }
+
+  function badge(type, extra) {
+    if (!type) return '';
+    return '<span class="badge badge-' + esc(type) + (extra ? ' ' + extra : '') + '">' + esc(typeLabel(type)) + '</span>';
+  }
+
+  function exerciseCard(ex, kg, heavier, day) {
     var next = !heavier && ex.next !== ex.now
       ? '<p class="ex-next">من السبت: ' + esc(ex.next) + '</p>'
       : '';
     var note = ex.note ? '<p class="ex-note">' + esc(ex.note) + '</p>' : '';
     var cues = ex.cues.map(function (cue) { return '<li>' + esc(cue) + '</li>'; }).join('');
+    var tempoChip = day.tempoChip || data.tempo;
+    var restChip = day.restChip || data.rest;
     return '<article class="ex">' +
       '<img class="ex-img" src="images/' + esc(ex.img) + '.jpg" alt="' + esc(ex.alt) + '" loading="lazy" width="760" height="760">' +
       '<div class="ex-body">' +
@@ -48,15 +60,46 @@
         '<p class="ex-dose">' + esc(ex.now) + '</p>' +
         next + note +
         '<ul class="cues">' + cues + '</ul>' +
-        '<div class="tempo"><span>' + esc(copy.tempo) + '</span><span>' + esc(copy.rest) + '</span></div>' +
+        '<div class="tempo"><span>' + esc(tempoChip) + '</span><span>' + esc(restChip) + '</span></div>' +
       '</div>' +
     '</article>';
+  }
+
+  function neuralBlock(block) {
+    var drills = block.drills.map(function (drill, index) {
+      return '<li class="drill">' +
+        '<div class="drill-head"><span class="drill-n">' + ar(index + 1) + '</span>' +
+          '<span class="drill-name">' + esc(drill.name) + '</span></div>' +
+        '<p class="drill-dose">' + esc(drill.dose) + '</p>' +
+        '<p class="drill-how">' + esc(drill.how) + '</p>' +
+      '</li>';
+    }).join('');
+    return '<div class="neural">' +
+      '<div class="neural-head">' +
+        '<h3>' + esc(block.title) + '</h3>' +
+        '<span class="neural-time">' + esc(block.duration) + '</span>' +
+      '</div>' +
+      '<p class="neural-intro">' + esc(block.intro) + '</p>' +
+      '<ol class="drills">' + drills + '</ol>' +
+      '<p class="neural-note">' + esc(block.note) + '</p>' +
+    '</div>';
   }
 
   function weekRow(item) {
     return '<div class="week-row">' +
       '<span class="n">' + esc(item.label) + ': ' + esc(item.focus || 'راحة') + '</span>' +
-      '<span class="v">' + (item.rest ? 'راحة' : ar(item.exercises.length) + ' تمارين') + '</span>' +
+      '<span class="v">' + (item.rest ? 'راحة' : (badge(item.type) + ' ' + ar(item.exercises.length) + ' تمارين')) + '</span>' +
+    '</div>';
+  }
+
+  function legend() {
+    var types = data.types || {};
+    return '<div class="legend">' +
+      '<p class="legend-label">أنواع الأيام</p>' +
+      Object.keys(types).map(function (key) {
+        return '<div class="legend-row">' + badge(key) +
+          '<span class="legend-note">' + esc(types[key].note) + '</span></div>';
+      }).join('') +
     '</div>';
   }
 
@@ -68,17 +111,31 @@
     var daysLeft = Math.ceil((SWITCH.getTime() - Date.now()) / 86400000);
 
     var chips = days.map(function (item, index) {
-      return '<button type="button" class="day" data-day="' + index + '" aria-pressed="' + (index === active) + '">' + esc(item.label) + '</button>';
+      var type = item.type
+        ? '<span class="day-type">' + esc(typeLabel(item.type)) + '</span>'
+        : '';
+      return '<button type="button" class="day' + (item.type ? ' has-type' : '') + '" data-day="' + index +
+        '" aria-pressed="' + (index === active) + '">' +
+        '<span class="day-name">' + esc(item.label) + '</span>' + type +
+      '</button>';
     }).join('');
 
     var body;
     if (day.rest) {
       body = '<p class="rest">يوم راحة. مشي خفيف وتمدد، ومن غير أوزان. الراحة جزء من التمرين مش زيادة عليه.</p>';
     } else {
-      var cards = day.exercises.map(function (ex) { return exerciseCard(ex, kg, heavier, data); }).join('');
-      body = '<div class="grid">' + cards + '</div>' +
+      var cards = day.exercises.map(function (ex) { return exerciseCard(ex, kg, heavier, day); }).join('');
+      var circuit = day.circuit
+        ? '<div class="circuit"><span class="circuit-k">الدايرة</span><span class="circuit-v">' + esc(day.circuit) + '</span></div>'
+        : '';
+      var neural = day.neural ? neuralBlock(day.neural) : '';
+      body = circuit + neural + '<div class="grid">' + cards + '</div>' +
         '<p class="finisher">' + esc(data.finisher) + '</p>';
     }
+
+    var typeNote = day.type && data.types && data.types[day.type]
+      ? '<p class="type-note">' + esc(data.types[day.type].note) + '</p>'
+      : '';
 
     app.innerHTML =
       '<header class="head">' +
@@ -102,12 +159,17 @@
             : 'باقي ' + daysWord(daysLeft) + '، والصفحة هتغيّر الوزن والتكرارات لوحدها. الرفرفة الجانبية والخلفية مش بتتغير معاهم.') +
         '</p>' +
       '</div>' +
+      legend() +
       '<div class="days" role="group" aria-label="أيام الأسبوع">' + chips + '</div>' +
       '<section class="panel">' +
         '<div class="panel-head">' +
-          '<h2>' + esc(day.label) + ': ' + esc(day.focus || 'راحة') + '</h2>' +
+          '<div class="panel-title">' +
+            '<h2>' + esc(day.label) + ': ' + esc(day.focus || 'راحة') + '</h2>' +
+            badge(day.type) +
+          '</div>' +
           (day.rest ? '' : '<span class="eyebrow">' + esc(day.god) + '</span>') +
         '</div>' +
+        typeNote +
         body +
       '</section>' +
       '<div class="week"><p class="week-label">الأسبوع كله</p>' + days.map(weekRow).join('') + '</div>' +
