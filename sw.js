@@ -1,15 +1,16 @@
-const CACHE = 'sabry-workout-v5';
+const CACHE = 'sabry-rules-v6';
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=5",
-  "./app.js?v=5",
+  "./styles.css?v=6",
+  "./app.js?v=6",
   "./workout.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
   "./icons/icon-180.png",
+  "./images/bg.jpg",
   "./images/cover.jpg",
   "./images/ex-calf-raise.jpg",
   "./images/ex-curl.jpg",
