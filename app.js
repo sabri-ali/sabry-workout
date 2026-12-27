@@ -22,6 +22,32 @@
   var active = 0;
   var deferredPrompt = null;
 
+  /* background image toggle */
+  var BG_KEY = 'sabry-bg';
+  var bgOn = true;
+  try { bgOn = localStorage.getItem(BG_KEY) !== 'off'; } catch (err) { bgOn = true; }
+
+  var bgBtn = document.createElement('button');
+  bgBtn.type = 'button';
+  bgBtn.className = 'bg-toggle';
+  bgBtn.innerHTML = '<span class="bg-dot" aria-hidden="true"></span><span class="bg-label"></span>';
+
+  function paintBg() {
+    document.body.classList.toggle('bg-off', !bgOn);
+    bgBtn.setAttribute('aria-pressed', bgOn ? 'true' : 'false');
+    bgBtn.setAttribute('aria-label', bgOn ? 'الخلفية شغالة، دوس تقفلها' : 'الخلفية مقفولة، دوس تشغّلها');
+    bgBtn.querySelector('.bg-label').textContent = bgOn ? 'الخلفية شغالة' : 'خلفية مقفولة';
+  }
+
+  bgBtn.addEventListener('click', function () {
+    bgOn = !bgOn;
+    try { localStorage.setItem(BG_KEY, bgOn ? 'on' : 'off'); } catch (err) {}
+    paintBg();
+  });
+
+  paintBg();
+  document.body.appendChild(bgBtn);
+
   var heavierNow = function () { return Date.now() >= SWITCH.getTime(); };
 
   function defaultIndex(days) {
@@ -144,7 +170,7 @@
         '<p class="intro">' + esc(data.intro) + '</p>' +
       '</header>' +
       '<img class="cover" src="images/cover.jpg" alt="' + esc(data.coverAlt) + '" width="1200" height="800">' +
-      '<button type="button" class="install" id="install" hidden>ثبّت التطبيق على شاشتك</button>' +
+      '<button type="button" class="install" id="install" hidden>ثبّت sabri rules على شاشتك</button>' +
       '<div class="load">' +
         '<div class="load-row"><span class="load-k">دلوقتي</span><span class="load-v">' +
           (heavier ? 'دمبلين ٢٠ كيلو، ٢٠ في كل إيد' : 'دمبلين ١٠ كيلو، ١٠ في كل إيد') +
